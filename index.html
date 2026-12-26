@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123a52">
+    <link rel="manifest" href="./app.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Piura Ahora">
+    <link rel="apple-touch-icon" href="/icons/icono-192.png">
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+    <title>Piura Ahora · Satélite de Piura</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Ir al visor</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand"><img src="/icons/logo-oscuro.svg" alt="" width="34" height="34"><div class="brand-name"><span>Piura <strong>Ahora</strong></span><small>Satélite de Piura</small></div></div>
+        <div class="header-actions">
+          <span id="mode-badge" class="mode-badge">Sin datos</span>
+          <button id="help-button" class="header-help" type="button">Ayuda</button>
+        </div>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+      <div class="viewer-heading">
+        <div>
+          <h1>Satélite de Piura</h1>
+          <p id="mode-message">Consulta el mapa base del departamento.</p>
+        </div>
+      </div>
+      <p id="network-note" class="network-note" role="status" hidden>Sin conexión. El mapa ya abierto puede seguir visible.</p>
+      <section class="viewer" aria-label="Visor satelital">
+        <div class="viewer-toolbar">
+          <div class="zone">
+            <label for="location">Provincia</label>
+            <select id="location"></select>
+          </div>
+          <div class="displayed-time" id="time-panel">
+            <span id="time-label">Última captura</span>
+            <strong id="current-time">Sin datos</strong>
+            <span id="timezone-label" hidden>Hora de Perú</span>
+            <span id="capture-date" hidden></span>
+            <span id="capture-age" hidden></span>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="Mapa de Piura. Usa las flechas para desplazarlo y los botones de zoom para acercar o alejar." tabindex="0"></div>
+          <div class="map-controls" aria-label="Controles de mapa" role="group">
+            <button type="button" id="zoom-in" aria-label="Acercar mapa">+</button>
+            <button type="button" id="zoom-out" aria-label="Alejar mapa">−</button>
+            <button type="button" id="recenter" aria-label="Centrar mapa en la zona elegida"><span class="target-icon" aria-hidden="true"></span></button>
+          </div>
+          <div class="map-label" id="map-label" aria-hidden="true">Zona regional</div>
+          <p class="map-fallback" id="map-fallback" role="status">Cargando la cartografía…</p>
+        </div>
+        <p id="frame-notice" class="frame-notice" role="status" hidden></p>
+        <p id="update-note" class="frame-notice" role="status" hidden></p>
+        <section class="timeline" id="demo-history" aria-labelledby="timeline-title">
+          <div class="timeline-heading">
+            <div>
+              <h2 id="timeline-title">Historial de ejemplo</h2>
+              <p id="history-caption"></p><p id="history-gaps" hidden></p>
+            </div>
+            <button type="button" id="reset-time" class="text-button">Ir a la última imagen</button>
+          </div>
+          <label class="visually-hidden" for="frame">Elegir captura del historial satelital</label>
+          <input id="frame" type="range" min="0" max="6" step="1" value="6" aria-valuetext="14:00, hora de Perú, imagen de ejemplo">
+          <div class="range-hours" aria-hidden="true"><span id="history-tick-0"></span><span id="history-tick-1"></span><span id="history-tick-2"></span></div>
+          <div class="timeline-controls">
+            <button id="play" type="button" class="primary-button"><span class="play-icon" aria-hidden="true">▶</span> Reproducir</button>
+            <button id="prev" type="button" class="icon-button" aria-label="Imagen anterior">‹</button>
+            <button id="next" type="button" class="icon-button" aria-label="Imagen siguiente" disabled>›</button>
+            <div class="speed"><label for="speed">Velocidad</label><select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+          </div>
+        </section>
+        <div class="map-key">
+          <div class="cloud-key" id="cloud-key">
+            <span class="cloud-ramp" aria-hidden="true"></span>
+            <span>Nubosidad ilustrativa</span>
+          </div>
+          <div class="real-key" id="real-key" hidden>
+            <span class="ir-ramp" aria-hidden="true"></span>
+            <div><strong>Temperatura de brillo IR (°C)</strong><br>Fría &lt; −60° · Cálida ≥ 20°<br>Por sí sola no indica lluvia en superficie.</div>
+            <div class="layer-control">
+              <label for="satellite-layer">Capa satelital</label>
+              <select id="satellite-layer">
+                <option value="1">Visible</option>
+                <option value="0.45">Suave</option>
+                <option value="0">Oculta</option>
+              </select>
+            </div>
+            <a href="https://registry.opendata.aws/noaa-goes/">Fuente NOAA GOES‑19</a>
+          </div>
+          <details class="credits">
+            <summary>Fuentes del mapa</summary>
+            <p><a href="https://www.naturalearthdata.com/">Natural Earth</a> ·
+              IGN y OCHA ROLAC vía <a href="https://www.geoboundaries.org/">geoBoundaries</a> ·
+              <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a> ·
+              <a href="https://leafletjs.com/">Leaflet</a></p>
+          </details>
+        </div>
+        <section class="real-state" id="real-state" aria-labelledby="unavailable-title" hidden>
+          <h2 id="unavailable-title">Sin capturas disponibles</h2>
+          <p>Puedes consultar el mapa base o practicar con el modo demo.</p>
+        </section>
+      </section>
+      <footer class="viewer-footer">
+        <a href="https://www.senamhi.gob.pe/main.php?dp=piura&amp;p=avisos-meteorologicos" target="_blank" rel="noopener noreferrer">Avisos oficiales de SENAMHI <span aria-hidden="true">↗</span><span class="visually-hidden"> (abre otra pestaña)</span></a>
+        <button id="switch-mode" class="text-button" type="button">Ver modo demo</button>
+      </footer>
+      <p id="status" class="visually-hidden" role="status"></p>
+    </main>
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">Cómo usar el visor</h2>
+      <p>Elige una provincia para centrar el mapa. Usa el control de tiempo para recorrer las imágenes o pulsa Reproducir. La hora de captura es el punto medio del barrido satelital en hora de Perú.</p>
+      <p>La temperatura de brillo ayuda a identificar nubosidad. Por sí sola no indica lluvia en superficie. Consulta los avisos de SENAMHI para conocer los comunicados oficiales.</p>
+      <form method="dialog"><button class="primary-button" type="submit" autofocus>Cerrar ayuda</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

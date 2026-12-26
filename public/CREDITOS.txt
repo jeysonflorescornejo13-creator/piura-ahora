@@ -1,0 +1,16 @@
+Piura Ahora · cartografía de referencia
+
+Natural Earth, vectores 1:10m de dominio público.
+Costa y tierra 5.1.1. Ríos y lagos 5.0.0.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Límites provinciales de IGN y OCHA ROLAC vía geoBoundaries PER ADM2.
+Registro PER-ADM2-86281439, año representado 2020.
+CC BY 3.0 IGO. Geometrías seleccionadas y normalizadas para Piura Ahora.
+https://www.geoboundaries.org/api/current/gbOpen/PER/ADM2/
+https://creativecommons.org/licenses/by/3.0/igo/
+
+Puntos de referencia de capitales consultados en IGN/IDEP.
+San Martín se basa en Kcomt-Cabrejo, Universidad de Piura, 2018, tabla 17.
+
+Leaflet 1.9.4. Ver LEAFLET-LICENSE.txt.
