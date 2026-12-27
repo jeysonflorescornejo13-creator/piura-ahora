@@ -178,7 +178,34 @@ export async function getManifest(): Promise<Manifest> {
   return parseManifest(await response.json());
 }
 
-export async function fetchImage(frame: RasterAsset, signal: AbortSignal, folder = endpoint): Promise<HTMLImageElement> {
+// Los índices de los PNG GOES corresponden a los intervalos fijos del contrato.
+export const observationColors = [
+  [218, 39, 43], [255, 143, 36], [55, 195, 128],
+  [48, 126, 215], [164, 166, 169], [220, 221, 222],
+] as const;
+
+function colorObservation(bytes: ArrayBuffer) {
+  const data = new DataView(bytes);
+  // En el PNG del productor, IHDR ocupa 25 bytes desde el byte 8 y le sigue PLTE.
+  const offset = 33;
+  if (data.byteLength < 66 || data.getUint32(0) !== 0x89504e47
+      || data.getUint32(8) !== 13 || data.getUint8(25) !== 3
+      || data.getUint32(offset) !== 21 || data.getUint32(offset + 4) !== 0x504c5445) {
+    throw new Error('Paleta de observación incompatible');
+  }
+  const pixels = new Uint8Array(bytes);
+  const first = offset + 8;
+  observationColors.forEach((rgb, index) => pixels.set(rgb, first + 3 * (index + 1)));
+  // Actualiza únicamente el CRC de PLTE. El canal alfa e IDAT se conservan.
+  let crc = 0xffffffff;
+  for (const byte of pixels.subarray(offset + 4, first + 21)) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  data.setUint32(first + 21, (crc ^ 0xffffffff) >>> 0);
+}
+
+export async function fetchImage(frame: RasterAsset, signal: AbortSignal, folder = endpoint, recolor = false): Promise<HTMLImageElement> {
   const response = await fetch(new URL(frame.asset_url, folder), {
     signal: AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
   });
@@ -192,6 +219,7 @@ export async function fetchImage(frame: RasterAsset, signal: AbortSignal, folder
     throw new Error('SHA-256 de PNG incorrecto');
   }
   signal.throwIfAborted();
+  if (recolor) colorObservation(bytes);
   const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
   const image = new Image();
   image.alt = '';

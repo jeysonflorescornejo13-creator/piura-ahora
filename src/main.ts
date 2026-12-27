@@ -3,7 +3,7 @@ import './styles.css';
 import { frameTimes, lastFrame } from './demo';
 import { places, regionId, startMap, type ZoneId } from './map';
 import {
-  formatAge, formatDate, formatTime, getManifest, timeline, type Manifest, type Slot,
+  formatAge, formatDate, formatTime, getManifest, observationColors, timeline, type Manifest, type Slot,
 } from './observations';
 
 function element<T extends HTMLElement>(id: string): T {
@@ -23,9 +23,17 @@ const currentTime = element('current-time');
 const timeLabel = element('time-label');
 const help = element<HTMLDialogElement>('help');
 const helpButton = element<HTMLButtonElement>('help-button');
+const windyLink = element<HTMLAnchorElement>('windy-link');
+const installHelp = element<HTMLDialogElement>('install-help');
+const installButton = element<HTMLButtonElement>('install-button');
+
+interface InstallPrompt extends Event {
+  prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let pendingInstall: InstallPrompt | undefined;
 const status = element('status');
 const modeBadge = element('mode-badge');
-const modeMessage = element('mode-message');
+const capturePanel = element('capture-panel');
 const switchMode = element('switch-mode');
 const mapLabel = element('map-label');
 const captureDate = element('capture-date');
@@ -46,7 +54,11 @@ function loadZone(): ZoneId {
 }
 
 let zone = loadZone();
-let demo = new URLSearchParams(location.search).get('demo') === '1';
+const view = new URLSearchParams(location.search);
+const archiveAllowed = view.get('archivo') === '1'
+  || document.documentElement.dataset.observaciones === 'archivo';
+let demo = import.meta.env.MODE !== 'publico' && view.get('demo') === '1';
+switchMode.hidden = !demo;
 let frameIndex = demo ? lastFrame : 0;
 let timer: number | undefined;
 let manifest: Manifest | undefined;
@@ -59,6 +71,10 @@ function centerZone() {
   const place = places.find((item) => item.id === zone)!;
   mapLabel.textContent = place.title;
   map.focus(zone);
+  const satellite = new URL('https://www.windy.com/es/-Sat%C3%A9lite-satellite');
+  satellite.search = 'latLng' in place ? 'satellite,' + place.latLng.join(',') + ',10'
+    : 'satellite,-5.194,-80.632,8';
+  windyLink.href = satellite.href;
 }
 
 for (const place of places) locationSelect.add(new Option(place.label, place.id));
@@ -69,6 +85,32 @@ locationSelect.addEventListener('change', () => {
   centerZone();
   try { localStorage.setItem(storageKey, zone); } catch { /* El almacenamiento es opcional. */ }
 });
+const mapWrap = element('map-wrap');
+const mapHome = mapWrap.parentElement!;
+const mapNext = mapWrap.nextElementSibling;
+const mapScreen = element<HTMLDialogElement>('map-screen');
+const expand = element<HTMLButtonElement>('map-expand');
+expand.addEventListener('click', () => {
+  if (mapScreen.open) {
+    mapScreen.close();
+    return;
+  }
+  mapScreen.append(mapWrap);
+  mapScreen.showModal();
+  expand.setAttribute('aria-label', 'Salir de pantalla completa');
+  expand.title = 'Salir de pantalla completa';
+  expand.focus();
+});
+mapScreen.addEventListener('close', () => {
+  mapHome.insertBefore(mapWrap, mapNext);
+  expand.setAttribute('aria-label', 'Pantalla completa');
+  expand.title = 'Pantalla completa';
+  expand.focus({ preventScroll: true });
+});
+document.querySelectorAll<HTMLElement>('.ir-legend li span').forEach((swatch, index) => {
+  swatch.style.background = 'rgb(' + observationColors[index].join(',') + ')';
+});
+
 element('recenter').addEventListener('click', centerZone);
 element('zoom-in').addEventListener('click', map.zoomIn);
 element('zoom-out').addEventListener('click', map.zoomOut);
@@ -196,17 +238,14 @@ function renderHeading() {
   const stale = last && Date.now() - last.at >= oldThreshold;
   modeBadge.textContent = demo ? 'Modo demo'
     : archived ? 'Archivo GOES-19' : last ? (stale ? 'Captura anterior' : 'GOES-19') : 'Sin datos';
-  modeMessage.textContent = demo ? 'Imágenes ilustrativas con horas de ejemplo.'
-    : archived ? 'Capturas reales archivadas. Consulta la fecha y hora de cada imagen.'
-    : last ? 'Observaciones satelitales GOES-19 del departamento.'
-      : 'Consulta el mapa base del departamento.';
+  modeBadge.classList.toggle('mode-stale', Boolean(stale && !archived && !demo));
   switchMode.textContent = demo ? 'Ver imágenes reales' : 'Ver modo demo';
   const note = element('update-note');
   if (demo) note.textContent = '';
-  else if (!manifest && !unavailable) note.textContent = 'Buscando observaciones locales…';
+  else if (!manifest && !unavailable) note.textContent = '';
   else if (unavailable || manifest?.status === 'degraded') note.textContent = last
     ? 'Actualización incompleta. Se conservan las capturas verificadas.'
-    : 'El archivo de observaciones no está disponible.';
+    : '';
   else if (!archived && manifest && Date.now() - Date.parse(manifest.last_checked_at) > updaterThreshold)
     note.textContent = 'El actualizador no ha informado recientemente.';
   else note.textContent = '';
@@ -216,8 +255,9 @@ function renderHeading() {
 function renderTimeline() {
   const hasImages = demo || slots.length > 0;
   const last = newestIndex();
+  capturePanel.hidden = !hasImages;
   element('demo-history').hidden = !hasImages;
-  element('real-state').hidden = hasImages || (!unavailable && !manifest);
+  element('real-state').hidden = !archiveAllowed || hasImages || (!unavailable && !manifest);
   element('timezone-label').hidden = !hasImages;
   element('cloud-key').hidden = !demo;
   element('real-key').hidden = demo || !hasImages;
@@ -253,6 +293,9 @@ async function refresh() {
   fetching = true;
   try {
     const incoming = await getManifest();
+    if (incoming.mode === 'archive' && !archiveAllowed) {
+      throw new Error('Capturas archivadas fuera del modo de archivo');
+    }
     if (manifest && Date.parse(incoming.generated_at) < Date.parse(manifest.generated_at)) return;
     if (manifest?.observations.length && !incoming.observations.length) {
       throw new Error('Manifiesto sin observaciones recientes');
@@ -290,6 +333,27 @@ switchMode.addEventListener('click', () => {
 });
 helpButton.addEventListener('click', () => help.showModal());
 help.addEventListener('close', () => helpButton.focus());
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  pendingInstall = event as InstallPrompt;
+});
+installButton.addEventListener('click', async () => {
+  if (!pendingInstall) {
+    installHelp.showModal();
+    return;
+  }
+  const prompt = pendingInstall;
+  pendingInstall = undefined;
+  try {
+    await prompt.prompt();
+  } catch {
+    installHelp.showModal();
+  }
+});
+installHelp.addEventListener('close', () => installButton.focus());
+window.addEventListener('appinstalled', () => { installButton.hidden = true; });
+if (matchMedia('(display-mode: standalone)').matches) installButton.hidden = true;
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
   else void refresh();

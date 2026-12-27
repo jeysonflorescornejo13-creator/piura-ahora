@@ -160,7 +160,7 @@ export function startMap(element: HTMLElement, fallback: HTMLElement) {
     activeChecksum = frame.checksum;
     imageState = 'loading';
     update(imageState);
-    fetchImage(frame, controller.signal, folder).then((image) => {
+    fetchImage(frame, controller.signal, folder, pane === 'observation').then((image) => {
       if (controller.signal.aborted) return;
       const [west, south, east, north] = frame.raster_bounds;
       // Leaflet 1.9 acepta un HTMLImageElement existente. Su declaración solo enumera string.
@@ -177,6 +177,7 @@ export function startMap(element: HTMLElement, fallback: HTMLElement) {
   }
 
   focus(regionId);
+  new ResizeObserver(() => map.invalidateSize({ animate: false })).observe(element);
   return {
     focus, showDemo, clearObservation,
     setObservationOpacity: (opacity: number) => { observationPane.style.opacity = String(opacity); },
