@@ -13,9 +13,21 @@ Visor satelital de las ocho provincias de Piura. Identifica observaciones y huec
 
 ## Operación
 
-- El flujo intenta consultar NOAA cada cinco minutos, con un desfase de dos minutos respecto al reloj UTC. NOAA puede publicar a una cadencia distinta. El resumen de cada ejecución muestra la hora de captura y si llegó una imagen nueva. Tiene un tope de 16 MB en bloques por ejecución, más el catálogo. GitHub puede retrasar u omitir corridas. Si detecta cambios o se cumplen 20 minutos desde la revisión publicada, vuelve a desplegar el sitio. Si falla sin imágenes verificadas, permanece el despliegue anterior. Cada pestaña visible comprueba novedades cada minuto.
-- En Actions → Piura Ahora puedes ver ejecución, volumen, estado de NOAA y errores, o disparar un ciclo manual. Si GitHub pausa la programación tras 60 días sin actividad, vuelve a habilitarla en Actions. No configures runners de pago ni facturación para usar esta ruta.
+- Cloudflare Workers está previsto como disparador principal cada diez minutos (minutos 03, 13, 23, 33, 43 y 53 UTC). GitHub mantiene una consulta por hora como respaldo, al minuto 48. NOAA tiene su propia cadencia. El tope del recorte es de 16 MB más el catálogo por ejecución.
+- Las corridas automáticas comparan la hora de la captura más reciente con la última publicada. Si no hay una captura posterior, omiten la compilación y el despliegue. Los cambios de código y la publicación manual conservan su operación habitual. Si falla la fuente, se conserva el sitio anterior. Cada pestaña visible comprueba novedades cada minuto.
+- En Actions → Piura Ahora, las ejecuciones llamadas «Piura Ahora · cloudflare» vienen del disparador externo. El resumen indica la hora de captura, si es nueva y si se publicó. La hora de comprobación que recibe el visor corresponde al manifiesto publicado.
 - En Android, abre el menú del navegador y usa Instalar aplicación o Añadir a pantalla de inicio, si aparece. En iOS, abre en Safari y busca Compartir → Añadir a pantalla de inicio. La app requiere conexión para capturas nuevas.
 - Para corregir un despliegue, reejecuta el flujo desde la rama predeterminada tras corregir el código. Si la fuente está interrumpida, deja visible la fecha de la última captura. No copies archivos NetCDF, claves ni datos de contacto al repositorio público.
 
 [Programación de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Límites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Datos abiertos NOAA GOES](https://registry.opendata.aws/noaa-goes/)
+
+
+## Configurar el disparador externo
+
+1. En GitHub → Settings de tu cuenta → Developer settings → Personal access tokens → Fine-grained tokens, crea un token con vencimiento, limitado a este repositorio y con el permiso de repositorio **Actions → Read and write**. Metadata viene incluido.
+2. En el plan gratuito de Cloudflare Workers, crea `piura-ahora-scheduler` con el código de `deploy/cloudflare/worker.mjs`. La configuración para desplegar con Wrangler está en `deploy/cloudflare/wrangler.toml`. Desactiva el subdominio workers.dev y las URL de vista previa, y conserva el disparo programado.
+3. En el Worker → Settings → Variables and Secrets, añade `GITHUB_ACTIONS_TOKEN` como **Secret**. Pega el token exclusivamente ahí. Antes de que expire, reemplázalo con otro de los mismos permisos y revoca el anterior.
+4. En Settings → Triggers, verifica el horario `3,13,23,33,43,53 * * * *` en UTC. Puede tardar hasta 15 minutos en activarse.
+5. Para verificar, observa corridas consecutivas «Piura Ahora · cloudflare» en Actions sin dispararlas manualmente. Comprueba que publica dos capturas reales con horas distintas y que una corrida con la misma hora de captura omite Deploy. Deja abierto el visor y comprueba que pasa a la captura más reciente sin recargar.
+
+[Permisos para workflow_dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [Secretos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/) · [Programación de Workers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)

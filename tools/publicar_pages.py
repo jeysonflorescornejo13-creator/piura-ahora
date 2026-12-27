@@ -1,6 +1,6 @@
 """Actualiza el almacén regional y prepara el sitio para Pages."""
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime
 from hashlib import sha256
 import json
 import os
@@ -9,11 +9,13 @@ import re
 import shutil
 import subprocess
 import sys
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 PROJECT = Path(__file__).resolve().parents[1]
 STORE = PROJECT / ".observaciones"
 BUILD = PROJECT / "dist-public"
-HEARTBEAT = timedelta(minutes=20)
+PUBLISHED = "https://jeysonflorescornejo13-creator.github.io/piura-ahora/observaciones/manifest.json"
 
 
 def read_manifest(store):
@@ -23,34 +25,59 @@ def read_manifest(store):
         return {}
 
 
-def should_deploy(previous, current, *, manual=False):
-    if current.get("mode") != "live" or not current.get("observations"):
+def latest_capture(manifest):
+    return max((
+        datetime.fromisoformat(frame["observed_at"])
+        for frame in manifest.get("observations", [])
+    ), default=None)
+
+
+def published_capture():
+    run = os.environ["GITHUB_RUN_ID"]
+    attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+    request = Request(f"{PUBLISHED}?run={run}-{attempt}", headers={"Cache-Control": "no-cache"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            manifest = json.load(response)
+    except HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+    capture = latest_capture(manifest)
+    if manifest.get("mode") != "live" or capture is None:
+        raise ValueError("El manifiesto publicado no contiene observaciones reales")
+    return capture
+
+
+def should_deploy(current, baseline, *, release=False):
+    if current.get("mode") != "live":
         return False
-    previous_frames = [(frame["id"], frame["checksum"]) for frame in previous.get("observations", [])]
-    current_frames = [(frame["id"], frame["checksum"]) for frame in current["observations"]]
-    if manual or previous_frames != current_frames or previous["status"] != current["status"]:
-        return True
-    checked = datetime.fromisoformat(current["last_checked_at"])
-    prior_check = datetime.fromisoformat(previous["last_checked_at"])
-    return checked - prior_check >= HEARTBEAT
+    capture = latest_capture(current)
+    return capture is not None and (release or baseline is None or capture > baseline)
 
 
 def refresh():
-    previous = read_manifest(STORE)
+    event = os.getenv("GITHUB_EVENT_NAME", "local")
+    origin = os.getenv("PIURA_DISPATCH_ORIGIN") if event == "workflow_dispatch" else event
+    release = event == "push" or (event == "workflow_dispatch" and origin == "manual")
+    previous = latest_capture(read_manifest(STORE))
+    if not release and event != "local":
+        previous = max(filter(None, (previous, published_capture())), default=None)
     subprocess.run([
         sys.executable, str(PROJECT / "tools/actualizar_goes.py"),
         "--live", "--regional", "--output", str(STORE), "--budget-bytes", "16000000",
     ], check=True)
     current = read_manifest(STORE)
-    result = should_deploy(previous, current, manual=os.getenv("GITHUB_EVENT_NAME") in {"push", "workflow_dispatch"})
-    latest = (current.get("observations") or [{}])[-1]
-    previous_id = previous.get("latest_obs_id")
+    capture = latest_capture(current)
+    new_capture = capture is not None and (previous is None or capture > previous)
+    result = should_deploy(current, previous, release=release)
     report = {
-        "event": os.getenv("GITHUB_EVENT_NAME", "local"),
+        "event": event,
+        "origin": origin,
         "source_status": current.get("status"),
         "checked_at": current.get("last_checked_at"),
-        "observed_at": latest.get("observed_at"),
-        "new_capture": bool(latest and latest.get("id") != previous_id),
+        "observed_at": capture.isoformat() if capture else None,
+        "new_capture": new_capture,
         "publish": result,
     }
     print(json.dumps(report, ensure_ascii=False), flush=True)

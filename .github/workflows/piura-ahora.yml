@@ -1,4 +1,5 @@
 name: Piura Ahora
+run-name: Piura Ahora · ${{ github.event_name == 'workflow_dispatch' && inputs.origen || github.event_name }}
 
 on:
   push:
@@ -14,9 +15,17 @@ on:
       - 'tsconfig.json'
       - 'vite.public.config.ts'
   workflow_dispatch:
+    inputs:
+      origen:
+        description: Origen de la ejecución
+        type: choice
+        options:
+          - manual
+          - cloudflare
+        default: manual
   schedule:
-    # Da dos minutos a NOAA para publicar el barrido y evita el inicio de la hora.
-    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # Respaldo si el programador externo deja de responder.
+    - cron: '48 * * * *'
 
 concurrency:
   group: piura-ahora-pages
@@ -54,6 +63,8 @@ jobs:
           key: piura-goes-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: piura-goes-v1-
       - id: refresh
+        env:
+          PIURA_DISPATCH_ORIGIN: ${{ inputs.origen || 'manual' }}
         run: python tools/publicar_pages.py actualizar
       - if: steps.refresh.outputs.publicar == 'true'
         uses: actions/setup-node@v6
