@@ -245,9 +245,11 @@ function renderHeading() {
   else if (!manifest && !unavailable) note.textContent = '';
   else if (unavailable || manifest?.status === 'degraded') note.textContent = last
     ? 'Actualización incompleta. Se conservan las capturas verificadas.'
-    : '';
+    : 'Sin capturas propias disponibles. Consulta el satélite en Mapa en vivo.';
+  else if (!archived && stale)
+    note.textContent = 'La captura más reciente tiene 30 minutos o más. Consulta el satélite en Mapa en vivo.';
   else if (!archived && manifest && Date.now() - Date.parse(manifest.last_checked_at) > updaterThreshold)
-    note.textContent = 'El actualizador no ha informado recientemente.';
+    note.textContent = 'Hace más de 25 minutos que el visor no recibe una comprobación del satélite.';
   else note.textContent = '';
   note.hidden = !note.textContent;
 }

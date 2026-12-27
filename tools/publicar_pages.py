@@ -42,7 +42,23 @@ def refresh():
         "--live", "--regional", "--output", str(STORE), "--budget-bytes", "16000000",
     ], check=True)
     current = read_manifest(STORE)
-    result = should_deploy(previous, current, manual=os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
+    result = should_deploy(previous, current, manual=os.getenv("GITHUB_EVENT_NAME") in {"push", "workflow_dispatch"})
+    latest = (current.get("observations") or [{}])[-1]
+    previous_id = previous.get("latest_obs_id")
+    report = {
+        "event": os.getenv("GITHUB_EVENT_NAME", "local"),
+        "source_status": current.get("status"),
+        "checked_at": current.get("last_checked_at"),
+        "observed_at": latest.get("observed_at"),
+        "new_capture": bool(latest and latest.get("id") != previous_id),
+        "publish": result,
+    }
+    print(json.dumps(report, ensure_ascii=False), flush=True)
+    if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as stream:
+            print("## Revisión de GOES-19\n", file=stream)
+            for key, value in report.items():
+                print(f"- {key}: {value}", file=stream)
     print(f"publicar={str(result).lower()}", flush=True)
     if output := os.getenv("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as stream:

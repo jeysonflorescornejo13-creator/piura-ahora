@@ -13,7 +13,7 @@ Visor satelital de las ocho provincias de Piura. Identifica observaciones y huec
 
 ## Operación
 
-- El flujo está configurado para consultar NOAA cada diez minutos. Tiene un tope de 16 MB en bloques por ejecución, más el catálogo. GitHub puede retrasar u omitir corridas. Si detecta cambios o se cumplen 20 minutos desde la revisión publicada, vuelve a desplegar el sitio. Si falla sin imágenes verificadas, permanece el despliegue anterior. Cada pestaña visible comprueba novedades cada minuto.
+- El flujo intenta consultar NOAA cada diez minutos, en los minutos 02, 12, 22, 32, 42 y 52 UTC. El resumen de cada ejecución muestra la hora de captura y si llegó una imagen nueva. Tiene un tope de 16 MB en bloques por ejecución, más el catálogo. GitHub puede retrasar u omitir corridas. Si detecta cambios o se cumplen 20 minutos desde la revisión publicada, vuelve a desplegar el sitio. Si falla sin imágenes verificadas, permanece el despliegue anterior. Cada pestaña visible comprueba novedades cada minuto.
 - En Actions → Piura Ahora puedes ver ejecución, volumen, estado de NOAA y errores, o disparar un ciclo manual. Si GitHub pausa la programación tras 60 días sin actividad, vuelve a habilitarla en Actions. No configures runners de pago ni facturación para usar esta ruta.
 - En Android, abre el menú del navegador y usa Instalar aplicación o Añadir a pantalla de inicio, si aparece. En iOS, abre en Safari y busca Compartir → Añadir a pantalla de inicio. La app requiere conexión para capturas nuevas.
 - Para corregir un despliegue, reejecuta el flujo desde la rama predeterminada tras corregir el código. Si la fuente está interrumpida, deja visible la fecha de la última captura. No copies archivos NetCDF, claves ni datos de contacto al repositorio público.

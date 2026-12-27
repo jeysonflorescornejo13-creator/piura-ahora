@@ -3,10 +3,20 @@ name: Piura Ahora
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/piura-ahora.yml']
+    paths:
+      - '.github/workflows/piura-ahora.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'tools/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'requirements-pages.txt'
+      - 'tsconfig.json'
+      - 'vite.public.config.ts'
   workflow_dispatch:
   schedule:
-    - cron: '*/10 * * * *'
+    # Da dos minutos a NOAA para publicar el barrido y evita el inicio de la hora.
+    - cron: '2,12,22,32,42,52 * * * *'
 
 concurrency:
   group: piura-ahora-pages
