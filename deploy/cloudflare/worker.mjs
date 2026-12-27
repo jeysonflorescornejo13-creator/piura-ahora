@@ -3,17 +3,21 @@ const dispatchUrl =
 
 export default {
   async scheduled(controller, env) {
-    if (!env.GITHUB_ACTIONS_TOKEN) {
+    const token = env.GITHUB_ACTIONS_TOKEN?.trim();
+    if (!token) {
       throw new Error('Falta el secreto GITHUB_ACTIONS_TOKEN');
+    }
+    if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
+      throw new Error('El secreto no tiene el formato de un token de acceso específico de GitHub');
     }
     let response;
     try {
       response = await fetch(dispatchUrl, {
         method: 'POST',
-        redirect: 'error',
+        redirect: 'manual',
         headers: {
           Accept: 'application/vnd.github+json',
-          Authorization: `Bearer ${env.GITHUB_ACTIONS_TOKEN}`,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
           'User-Agent': 'Piura-Ahora-Scheduler',
           'X-GitHub-Api-Version': '2022-11-28',
