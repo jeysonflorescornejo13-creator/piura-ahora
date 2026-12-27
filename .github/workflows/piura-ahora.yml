@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
   schedule:
     # Da dos minutos a NOAA para publicar el barrido y evita el inicio de la hora.
-    - cron: '2,12,22,32,42,52 * * * *'
+    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
 
 concurrency:
   group: piura-ahora-pages
