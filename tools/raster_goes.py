@@ -15,6 +15,7 @@ from goes_source import digest, stamp
 DEPARTMENT = (-81.327, -6.371, -79.208, -4.080)
 HALO_M = 115_000
 STEP_M = 2_000
+MOTION_HALO_M = 58 * STEP_M
 WGS = CRS.from_epsg(4326)
 UTM = CRS.from_epsg(32717)
 WEB = CRS.from_epsg(3857)
@@ -28,6 +29,17 @@ PALETTE = (
 
 def transform(source, target):
     return Transformer.from_crs(source, target, always_xy=True)
+
+
+def regional_utm_bounds(halo_m=MOTION_HALO_M):
+    """Límites regionales redondeados a la rejilla UTM común de 2 km."""
+    projected = transform(WGS, UTM).transform_bounds(*DEPARTMENT, densify_pts=101)
+    core = tuple(
+        int(round_out(point / STEP_M) * STEP_M)
+        for point, round_out in zip(projected, (math.floor, math.floor, math.ceil, math.ceil))
+    )
+    west, south, east, north = core
+    return core, (west - halo_m, south - halo_m, east + halo_m, north + halo_m)
 
 
 def web_bounds():

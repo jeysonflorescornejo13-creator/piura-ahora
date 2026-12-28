@@ -6,11 +6,11 @@ import math
 import cv2
 import numpy as np
 
-from raster_goes import DEPARTMENT, STEP_M, UTM, WGS, transform
+from raster_goes import MOTION_HALO_M, STEP_M, regional_utm_bounds
 
 HORIZONS = (10, 20, 30, 40, 50, 60)
 HALO_CELLS = 58
-HALO_M = HALO_CELLS * STEP_M
+HALO_M = MOTION_HALO_M
 SPEED_LIMIT = 30.0
 COVERAGE_LIMIT = .60
 SOURCE_LIMIT = .95
@@ -39,11 +39,7 @@ def configure_cpu():
 
 
 def bounds():
-    projected = transform(WGS, UTM).transform_bounds(*DEPARTMENT, densify_pts=101)
-    core = tuple(int(rounder(point / STEP_M) * STEP_M)
-                 for point, rounder in zip(projected, (math.floor, math.floor, math.ceil, math.ceil)))
-    west, south, east, north = core
-    return core, (west - HALO_M, south - HALO_M, east + HALO_M, north + HALO_M)
+    return regional_utm_bounds(HALO_M)
 
 
 def cells(shape):

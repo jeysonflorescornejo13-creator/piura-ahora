@@ -1,4 +1,4 @@
-"""Procesa 3 NetCDF locales y escribe un manifiesto separado de estimaciones."""
+"""Procesa tres recortes térmicos regionales y escribe estimaciones separadas."""
 import argparse
 from datetime import datetime, timedelta
 from hashlib import sha256

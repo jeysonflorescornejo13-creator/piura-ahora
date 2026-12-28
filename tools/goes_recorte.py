@@ -9,8 +9,7 @@ import numpy as np
 
 from goes_ranges import S3Ranges, decode_region
 from goes_source import now, stamp
-from motion_core import bounds as motion_bounds
-from raster_goes import STEP_M, UTM, WEB, WGS, png, transform, web_bounds
+from raster_goes import MOTION_HALO_M, STEP_M, UTM, WEB, WGS, png, regional_utm_bounds, transform, web_bounds
 
 MOTION_INPUTS = Path(__file__).resolve().parents[1] / ".estimaciones/inputs"
 
@@ -19,7 +18,7 @@ def crop_payload(scene, budget):
     with S3Ranges(scene, budget) as remote:
         with h5py.File(remote, "r", driver="fileobj") as source:
             kelvin, midpoint, cf, flags, step = decode_region(source, scene)
-            _, work_bounds = motion_bounds()
+            _, work_bounds = regional_utm_bounds(MOTION_HALO_M)
             motion_kelvin, motion_midpoint, _, _ = decode_region(
                 source, scene, projected_bounds=work_bounds, grid_crs=UTM
             )
