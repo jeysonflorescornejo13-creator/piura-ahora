@@ -140,13 +140,13 @@
           <section class="source-panel weather-panel" id="avisos" aria-labelledby="avisos-title" tabindex="-1">
             <div class="source-heading">
               <p class="source-name">SENAMHI</p>
-              <h2 id="avisos-title">Lluvia y avisos</h2>
+              <h2 id="avisos-title">Avisos para Piura</h2>
             </div>
-            <ul class="source-links">
-              <li><a href="https://www.senamhi.gob.pe/servicios/main.php?dp=piura&amp;p=aviso-meteorologico" target="_blank" rel="noopener noreferrer">
-                <span><strong>Avisos meteorológicos</strong><small>Dónde y cuándo hay avisos</small></span>
-                <span aria-hidden="true">↗</span><span class="visually-hidden"> (abre otra pestaña)</span>
-              </a></li>
+            <div class="notices" id="senamhi-notices">
+              <p class="notice-status" id="notices-status" role="status">Consultando avisos de SENAMHI…</p>
+              <div id="notices-content"></div>
+            </div>
+            <ul class="source-links" aria-label="Más información de SENAMHI">
               <li id="lluvia-oficial"><a href="https://www.senamhi.gob.pe/mapas/mapa-monitoreo-meteo/monitoreo-precipitacion.php" target="_blank" rel="noopener noreferrer">
                 <span><strong>Lluvia acumulada</strong><small>Cuánta lluvia cayó, en milímetros</small></span>
                 <span aria-hidden="true">↗</span><span class="visually-hidden"> (abre otra pestaña)</span>
@@ -187,7 +187,7 @@
       <h2 id="help-title">Cómo usar el visor</h2>
       <p>Elige una provincia para centrar el mapa. Toca «Mapa en vivo» para abrir el satélite de Windy en esa zona. Si hay capturas de GOES‑19 disponibles, puedes reproducirlas debajo del mapa.</p>
       <p>El satélite muestra nubosidad. Para saber cuánto llovió, consulta «Lluvia acumulada» y revisa la estación y el periodo. Un milímetro equivale a un litro por metro cuadrado.</p>
-      <p>Piura Ahora es un visor independiente. Los avisos oficiales se consultan en SENAMHI.</p>
+      <p>Piura Ahora es un visor independiente. Confirma los avisos y sus recomendaciones en SENAMHI.</p>
       <form method="dialog"><button class="primary-button" type="submit" autofocus>Cerrar ayuda</button></form>
     </dialog>
     <dialog id="install-help" aria-labelledby="install-title">

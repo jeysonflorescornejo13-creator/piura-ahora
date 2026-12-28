@@ -1,5 +1,6 @@
 import 'leaflet/dist/leaflet.css';
 import './styles.css';
+import { startNotices } from './avisos';
 import { frameTimes, lastFrame } from './demo';
 import { places, regionId, startMap, type ZoneId } from './map';
 import {
@@ -373,3 +374,5 @@ window.setInterval(() => {
 }, 30_000);
 renderMode();
 updateNetwork();
+
+startNotices(element('senamhi-notices'));

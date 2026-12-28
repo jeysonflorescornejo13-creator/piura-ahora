@@ -286,3 +286,34 @@ dialog.map-screen { position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
 .lab-viewer .timeline p { font-size: .9375rem; line-height: 1.45; }
 .lab-status { font-weight: 650; color: var(--future); margin-bottom: .42rem; }
 .leaflet-estimate-pane img { image-rendering: pixelated; }
+
+.notices { margin-block-start: .65rem; font-size: .9375rem; }
+.notice-status { color: var(--muted); line-height: 1.45; }
+.notice-group { margin-block-start: .85rem; }
+.notice-group + .notice-group { border-top: 1px solid var(--line); padding-top: .75rem; }
+.notice-group h3 { margin: 0 0 .45rem; font-size: 1.075rem; color: var(--navy); }
+.notice-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+.notice-card {
+  border: 1px solid var(--line); border-inline-start: 4px solid var(--notice-color, var(--muted));
+  border-radius: .65rem; padding: .65rem .7rem .4rem; background: #f8fafb;
+}
+.notice-rojo { --notice-color: #a41d2a; --notice-soft: #fae3e6; }
+.notice-naranja { --notice-color: #8b4009; --notice-soft: #ffeadb; }
+.notice-amarillo { --notice-color: #674607; --notice-soft: #fff0bf; }
+.notice-banner { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .6rem; }
+.notice-badge {
+  color: var(--notice-color, var(--ink)); background: var(--notice-soft, #e4edf2);
+  padding: .22rem .47rem; border-radius: .35rem; font-size: .875rem;
+}
+.notice-magnitude { font-weight: 670; color: var(--navy); }
+.notice-zone { margin-top: .4rem; font-weight: 670; line-height: 1.35; }
+.notice-time, .notice-reference, .notice-note { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.notice-time { margin: .27rem 0 .15rem; }
+.notice-reference { margin-top: .47rem; }
+.notice-districts summary {
+  display: list-item; align-content: center; min-height: 48px; color: var(--navy);
+  font-size: .9375rem; font-weight: 670;
+}
+.notice-districts ul { padding-inline-start: 1rem; margin: 0 0 .5rem; }
+.notice-districts li + li { margin-top: .25rem; }
+.notice-source { display: flex; align-items: center; min-height: 48px; font-weight: 650; }

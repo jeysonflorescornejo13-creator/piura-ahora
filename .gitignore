@@ -10,3 +10,4 @@ __pycache__/
 .observaciones/
 .estimaciones/
 dist-public/
+.avisos/

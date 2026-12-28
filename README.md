@@ -31,3 +31,11 @@ Visor satelital de las ocho provincias de Piura. Identifica observaciones y huec
 5. Para verificar, observa corridas consecutivas «Piura Ahora · cloudflare» en Actions sin dispararlas manualmente. Comprueba que publica dos capturas reales con horas distintas y que una corrida con la misma hora de captura omite Deploy. Deja abierto el visor y comprueba que pasa a la captura más reciente sin recargar.
 
 [Permisos para workflow_dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [Secretos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/) · [Programación de Workers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+
+## Avisos oficiales de Piura
+
+La aplicación solicita `avisos.json` al mismo sitio. El flujo lo genera con `python tools/actualizar_avisos.py --output dist-public/avisos.json` en los despliegues de Pages. SENAMHI puede devolver datos incompletos, quedarse sin conexión o bloquear solicitudes desde servicios externos. Cualquiera de esos casos deja los enlaces oficiales disponibles. El flujo satelital conserva su cadencia y sus reglas de publicación.
+
+Para revisar localmente, ejecuta `python tools/actualizar_avisos.py` y `npm run dev` desde el proyecto. Abre la sección Lluvia y avisos. El lector meteorológico usa Shapely, instalado con `python -m pip install -r requirements-avisos.txt` dentro del entorno del proyecto. Los avisos de quebradas se filtran por departamento y se cruzan con la fecha del boletín para mostrar el horario en Perú. Si el horario coincide con un aviso de 24 horas, el fin se calcula sumando esa duración oficial.
+
+[Geoservicios de SENAMHI](https://idesep.senamhi.gob.pe/portalidesep/idesep_componente_catalogo_geoservicios_wfs.jsp) · [Boletín de quebradas](https://www.senamhi.gob.pe/servicios/?p=aviso-activacion-quebrada)
