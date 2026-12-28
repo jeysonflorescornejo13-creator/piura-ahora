@@ -29,10 +29,10 @@ const demoBounds = L.latLngBounds([-6.95,-82.38],[-3.62,-78.39]);
 
 function layerStyle(feature?: Feature): L.PathOptions {
   switch (feature?.properties?.layer) {
-    case 'land': return { stroke: true, color: '#93aeaa', weight: 1.15, fillColor: '#f2efdc', fillOpacity: 1 };
-    case 'province': return { color: '#546f69', weight: 1, dashArray: '4 3', fillColor: '#e1ead6', fillOpacity: .67, pane: 'borders' };
+    case 'land': return { stroke: true, color: '#93aeaa', weight: 1.15, fillColor: '#f2efdc', fillOpacity: .28, pane: 'basemap' };
+    case 'province': return { color: '#546f69', weight: 1, dashArray: '4 3', fillColor: '#e1ead6', fillOpacity: .10, pane: 'borders' };
     case 'river': return { color: '#689aab', weight: 1.5, pane: 'borders' };
-    case 'lake': return { color: '#8cb3bc', weight: .8, fillColor: '#b6d8df', fillOpacity: .85 };
+    case 'lake': return { color: '#8cb3bc', weight: .8, fillColor: '#b6d8df', fillOpacity: .22, pane: 'basemap' };
     default: return {};
   }
 }
@@ -43,11 +43,12 @@ export function startMap(element: HTMLElement, fallback: HTMLElement) {
     zoomSnap: .1, minZoom: 6, maxZoom: 13, fadeAnimation: false, zoomAnimation: false,
     maxBounds: [[-9.5, -85], [-1, -75.4]], maxBoundsViscosity: 1,
   });
-  map.createPane('borders').style.zIndex = '425';
-  map.createPane('demo').style.zIndex = '415';
+  map.createPane('basemap').style.zIndex = '350';
   const observationPane = map.createPane('observation');
-  observationPane.style.zIndex = '415';
+  observationPane.style.zIndex = '410';
   map.createPane('estimate').style.zIndex = '415';
+  map.createPane('borders').style.zIndex = '425';
+  map.createPane('demo').style.zIndex = '430';
   const labels = L.layerGroup().addTo(map);
   const local = L.layerGroup().addTo(map);
   const cache = new Map<number, string>();
