@@ -146,6 +146,11 @@ select {
   color: var(--navy); font-size: 1.55rem; line-height: 1;
 }
 .map-controls button:hover, .icon-button:hover:not(:disabled) { background: #e7f4f5; }
+.map-street-control { position: absolute; z-index: 600; left: .65rem; bottom: 2.5rem; min-height: 48px;
+  padding-inline: .65rem; border: 1px solid #849fab; border-radius: .5rem; background: white;
+  color: var(--navy); font-size: .875rem; font-weight: 650; }
+.map-street-control:hover { background: #e7f4f5; }
+.leaflet-control-attribution { font-size: .7rem !important; }
 .target-icon { display: grid; width: 17px; height: 17px; place-items: center; border: 2px solid currentColor; border-radius: 50%; }
 .target-icon::after { content: ''; width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
 .map-label, .map-fallback {
@@ -196,7 +201,16 @@ h2 { color: var(--navy); font-size: 1.25rem; line-height: 1.2; }
 button:disabled { cursor: default; opacity: .52; }
 .speed { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
 .speed select { font-size: 1rem; }
-.viewer-footer { display: flex; justify-content: flex-end; }
+.viewer-footer { display: grid; justify-content: stretch; gap: .5rem; }
+.lab-entry {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  min-height: 58px; padding: .55rem .8rem; border: 1px solid #b8afd2; border-radius: .6rem;
+  background: #f5f2fb; color: #40386c; text-decoration: none;
+}
+.lab-entry span:first-child { display: grid; gap: .15rem; }
+.lab-entry strong { font-size: .95rem; }
+.lab-entry small { color: #5f5a70; font-size: .8rem; line-height: 1.35; }
+.lab-entry span:last-child { font-size: 1.25rem; }
 dialog {
   max-width: min(28rem, 100% - 2rem); border: 1px solid #a4b9ad; border-radius: .85rem;
   padding: 1.3rem; color: var(--ink);
@@ -263,6 +277,7 @@ dialog.map-screen { position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
 .map-screen .map-wrap { height: 100%; border: 0; }
 .map-screen #map { height: 100%; }
 .map-screen .map-controls { top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); }
+.map-screen .map-street-control { left: max(.75rem, env(safe-area-inset-left)); bottom: max(2.5rem, env(safe-area-inset-bottom) + 1.75rem); }
 #map-expand { font-size: 1.3rem; }
 .frame-notice {
   padding: .4rem .8rem; color: var(--navy); background: #e6f2f3; font-size: .9375rem;
@@ -285,6 +300,8 @@ dialog.map-screen { position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
 .lab-horizon small { font-size: .77rem; }
 .lab-viewer .timeline p { font-size: .9375rem; line-height: 1.45; }
 .lab-status { font-weight: 650; color: var(--future); margin-bottom: .42rem; }
+.lab-caution { margin: .55rem 0; padding: .6rem .8rem; border-inline-start: 4px solid #6d5a9f;
+  background: #f5f2fb; color: #40386c; font-weight: 650; line-height: 1.4; }
 .leaflet-estimate-pane img { image-rendering: pixelated; }
 
 .notices { margin-block-start: .65rem; font-size: .9375rem; }

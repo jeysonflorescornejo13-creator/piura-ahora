@@ -41,6 +41,9 @@ const captureDate = element('capture-date');
 const captureAge = element('capture-age');
 const frameNotice = element('frame-notice');
 const map = startMap(element('map'), element('map-fallback'));
+const streetToggle = element<HTMLButtonElement>('street-toggle');
+let streetsVisible = true;
+map.setObservationOpacity(.72);
 const storageKey = 'piura-ahora-zona';
 const oldThreshold = 30 * 60_000;
 const updaterThreshold = 25 * 60_000;
@@ -116,6 +119,13 @@ element('recenter').addEventListener('click', centerZone);
 element('zoom-in').addEventListener('click', map.zoomIn);
 element('zoom-out').addEventListener('click', map.zoomOut);
 satelliteLayer.addEventListener('change', () => map.setObservationOpacity(Number(satelliteLayer.value)));
+streetToggle.addEventListener('click', () => {
+  streetsVisible = !streetsVisible;
+  map.setStreetsVisible(streetsVisible);
+  streetToggle.setAttribute('aria-pressed', String(streetsVisible));
+  streetToggle.setAttribute('aria-label', `${streetsVisible ? 'Ocultar' : 'Mostrar'} calles del mapa`);
+  streetToggle.textContent = streetsVisible ? 'Calles ✓' : 'Calles';
+});
 
 const newestIndex = () => demo ? lastFrame : Math.max(0, slots.length - 1);
 

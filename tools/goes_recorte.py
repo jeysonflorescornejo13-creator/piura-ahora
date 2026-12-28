@@ -1,19 +1,28 @@
 """Produce el mismo ráster del visor a partir de rangos verificados de GOES‑19."""
 from hashlib import sha256
+import io
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
 
 from goes_ranges import S3Ranges, decode_region
 from goes_source import now, stamp
-from raster_goes import STEP_M, WEB, WGS, png, transform, web_bounds
+from motion_core import bounds as motion_bounds
+from raster_goes import STEP_M, UTM, WEB, WGS, png, transform, web_bounds
+
+MOTION_INPUTS = Path(__file__).resolve().parents[1] / ".estimaciones/inputs"
 
 
 def crop_payload(scene, budget):
     with S3Ranges(scene, budget) as remote:
         with h5py.File(remote, "r", driver="fileobj") as source:
             kelvin, midpoint, cf, flags, step = decode_region(source, scene)
+            _, work_bounds = motion_bounds()
+            motion_kelvin, motion_midpoint, _, _ = decode_region(
+                source, scene, projected_bounds=work_bounds, grid_crs=UTM
+            )
         fetched = stamp(now())
         receipt = {
             "method": "https_ranges",
@@ -31,6 +40,33 @@ def crop_payload(scene, budget):
         "min_k": round(float(kelvin[valid].min()), 2), "max_k": round(float(kelvin[valid].max()), 2),
     }
     pixels = png(kelvin)
+    # Guardar el recorte calibrado, no la escena completa. El modelo usa una
+    # rejilla UTM de 2 km con el mismo halo definido en motion_core.
+    motion_buffer = io.BytesIO()
+    np.savez_compressed(motion_buffer, kelvin=motion_kelvin.astype(np.float32, copy=False))
+    motion_data = motion_buffer.getvalue()
+    motion_sha = sha256(motion_data).hexdigest()
+    MOTION_INPUTS.mkdir(parents=True, exist_ok=True)
+    motion_path = MOTION_INPUTS / f"{scene.name[:-3]}.npz"
+    motion_path.write_bytes(motion_data)
+    input_manifest = MOTION_INPUTS / "manifest.json"
+    try:
+        inputs = json.loads(input_manifest.read_text(encoding="utf-8"))
+        if not isinstance(inputs, list):
+            inputs = []
+    except (OSError, ValueError):
+        inputs = []
+    entry = {"id": scene.name[:-3], "observed_at": stamp(motion_midpoint),
+             "scan_end_at": stamp(scene.timing[1]), "available_at": stamp(scene.available_at) if scene.available_at else None,
+             "fetched_at": fetched, "asset_url": motion_path.name, "sha256": motion_sha}
+    inputs = [row for row in inputs if isinstance(row, dict) and row.get("id") != entry["id"]]
+    inputs.append(entry)
+    inputs.sort(key=lambda row: row["observed_at"])
+    inputs = inputs[-6:]
+    for old in MOTION_INPUTS.glob("*.npz"):
+        if old.name not in {row["asset_url"] for row in inputs}:
+            old.unlink(missing_ok=True)
+    input_manifest.write_text(json.dumps(inputs, ensure_ascii=False, indent=2), encoding="utf-8")
     checksum = sha256(pixels).hexdigest()
     start, end, created = scene.timing
     limits = web_bounds()

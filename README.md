@@ -1,41 +1,32 @@
-# Piura Ahora en GitHub Pages
+# Piura Ahora · Visor meteorológico
 
-Visor satelital de las ocho provincias de Piura. Identifica observaciones y huecos, muestra la hora de Perú y avisa cuando una captura queda antigua. Fuente NOAA GOES‑19 C13 reproyectada, recortada y atribuida.
+Visor regional de las ocho provincias de Piura. Con el archivo local preparado, muestra capturas reales de GOES‑19 con hora y edad. El modo demo sigue disponible para practicar. El acceso a radar y avisos dirige al portal oficial de SENAMHI.
 
-[Abrir el visor publicado](https://jeysonflorescornejo13-creator.github.io/piura-ahora/)
+El [manual operativo](PUBLICACION.md) cubre el compilado estático, la descarga de archivo y el actualizador regional.
 
-## Primera publicación
+## Abrir y probar
 
-1. Usa GitHub Free en un repositorio público que contenga las fuentes de esta edición. La carpeta .github/workflows debe quedar en la rama predeterminada.
-2. En el repositorio, abre Settings → Pages → Build and deployment → Source y elige GitHub Actions.
-3. En Actions → Piura Ahora → Run workflow, elige la rama predeterminada. Al finalizar el paso Deploy, el entorno github-pages muestra la URL HTTPS para visitantes. El flujo usa el token temporal de GitHub y no necesita secretos.
-4. Comprueba en vista móvil que la portada abre sin iniciar sesión, que la animación avanza y que una captura posterior se incorpora sin recargar. Compara observed_at en observaciones/manifest.json y el identificador de ejecución del trabajo de GitHub. La laptop puede estar apagada.
+Desde esta carpeta, con Node.js 22.12 o posterior:
 
-## Operación
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
 
-- Cloudflare Workers está previsto como disparador principal cada diez minutos (minutos 03, 13, 23, 33, 43 y 53 UTC). GitHub mantiene una consulta por hora como respaldo, al minuto 48. NOAA tiene su propia cadencia. El tope del recorte es de 16 MB más el catálogo por ejecución.
-- Las corridas automáticas comparan la hora de la captura más reciente con la última publicada. Si no hay una captura posterior, omiten la compilación y el despliegue. Los cambios de código y la publicación manual conservan su operación habitual. Si falla la fuente, se conserva el sitio anterior. Cada pestaña visible comprueba novedades cada minuto.
-- En Actions → Piura Ahora, las ejecuciones llamadas «Piura Ahora · cloudflare» vienen del disparador externo. El resumen indica la hora de captura, si es nueva y si se publicó. La hora de comprobación que recibe el visor corresponde al manifiesto publicado.
-- En Android, abre el menú del navegador y usa Instalar aplicación o Añadir a pantalla de inicio, si aparece. En iOS, abre en Safari y busca Compartir → Añadir a pantalla de inicio. La app requiere conexión para capturas nuevas.
-- Para corregir un despliegue, reejecuta el flujo desde la rama predeterminada tras corregir el código. Si la fuente está interrumpida, deja visible la fecha de la última captura. No copies archivos NetCDF, claves ni datos de contacto al repositorio público.
+Abrir la dirección local que muestra Vite. Para verificar el compilado y lanzar la prueba automatizada:
 
-[Programación de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Límites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Datos abiertos NOAA GOES](https://registry.opendata.aws/noaa-goes/)
+```powershell
+npm.cmd run build
+npm.cmd run test:ui
+```
 
+La prueba usa Edge o Chrome ya instalado. En otra plataforma o ubicación, establecer la variable PIURA_BROWSER con la ruta del ejecutable Chromium. No se descargan navegadores. La prueba guarda capturas en Pruebas/Fase B y abre el servidor solo en 127.0.0.1 mientras dura la ejecución. Para revisar manualmente el compilado, usar npm.cmd run preview.
 
-## Configurar el disparador externo
+## Cartografía y continuidad
 
-1. En GitHub → Settings de tu cuenta → Developer settings → Personal access tokens → Fine-grained tokens, crea un token con vencimiento, limitado a este repositorio y con el permiso de repositorio **Actions → Read and write**. Metadata viene incluido.
-2. En el plan gratuito de Cloudflare Workers, crea `piura-ahora-scheduler` con el código de `deploy/cloudflare/worker.mjs`. La configuración para desplegar con Wrangler está en `deploy/cloudflare/wrangler.toml`. Desactiva el subdominio workers.dev y las URL de vista previa, y conserva el disparo programado.
-3. En el Worker → Settings → Variables and Secrets, añade `GITHUB_ACTIONS_TOKEN` como **Secret**. Pega el token exclusivamente ahí. Antes de que expire, reemplázalo con otro de los mismos permisos y revoca el anterior.
-4. En Settings → Triggers, verifica el horario `3,13,23,33,43,53 * * * *` en UTC. Puede tardar hasta 15 minutos en activarse.
-5. Para verificar, observa corridas consecutivas «Piura Ahora · cloudflare» en Actions sin dispararlas manualmente. Comprueba que publica dos capturas reales con horas distintas y que una corrida con la misma hora de captura omite Deploy. Deja abierto el visor y comprueba que pasa a la captura más reciente sin recargar.
-
-[Permisos para workflow_dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) · [Secretos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/) · [Programación de Workers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
-
-## Avisos oficiales de Piura
-
-La aplicación solicita `avisos.json` al mismo sitio. El flujo lo genera con `python tools/actualizar_avisos.py --output dist-public/avisos.json` en los despliegues de Pages. SENAMHI puede devolver datos incompletos, quedarse sin conexión o bloquear solicitudes desde servicios externos. Cualquiera de esos casos deja los enlaces oficiales disponibles. El flujo satelital conserva su cadencia y sus reglas de publicación.
-
-Para revisar localmente, ejecuta `python tools/actualizar_avisos.py` y `npm run dev` desde el proyecto. Abre la sección Lluvia y avisos. El lector meteorológico usa Shapely, instalado con `python -m pip install -r requirements-avisos.txt` dentro del entorno del proyecto. Los avisos de quebradas se filtran por departamento y se cruzan con la fecha del boletín para mostrar el horario en Perú. Si el horario coincide con un aviso de 24 horas, el fin se calcula sumando esa duración oficial.
-
-[Geoservicios de SENAMHI](https://idesep.senamhi.gob.pe/portalidesep/idesep_componente_catalogo_geoservicios_wfs.jsp) · [Boletín de quebradas](https://www.senamhi.gob.pe/servicios/?p=aviso-activacion-quebrada)
+- public/mapa-piura.geojson incluye costa, tierra, ríos, lagos y las ocho provincias. La aplicación lo sirve estáticamente y no carga teselas externas.
+- tools/recortar_mapa.py permite regenerar el recorte. Los originales, versiones, créditos, hashes y comandos de regeneración están documentados en [Cartografía fase B](../Referencias/04%20Cartografía%20fase%20B.md). Las licencias de la base y de Leaflet se copian al compilado.
+- src/demo.ts contiene la secuencia ilustrativa. src/map.ts implementa la vista cartográfica. src/main.ts controla selección, tiempo y estado. La preferencia guardada es el identificador de zona del selector en almacenamiento local.
+- [Preparar, verificar y actualizar observaciones reales](OBSERVACIONES.md) · [Contrato de datos GOES](CONTRATO-GOES.md).
+- [Laboratorio archivado](ESTIMACION-LOCAL.md) · [Rejilla y controles de movimiento](REJILLA-MOVIMIENTO.md).
+- [Protocolo independiente](PROTOCOLO-VALIDACION.md) · [Repetición de la evaluación](VALIDACION-LOCAL.md). La política vigente mantiene el visor en observaciones.

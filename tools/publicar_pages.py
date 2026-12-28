@@ -99,8 +99,8 @@ def stage(store=STORE, build=BUILD):
     observations = manifest["observations"]
     if manifest["mode"] != "live" or not 1 <= len(observations) <= 13 or manifest["estimates"]:
         raise ValueError("Se necesita una ventana de observaciones reales")
-    if not (build / "index.html").is_file() or (build / "laboratorio.html").exists():
-        raise ValueError("Se necesita el compilado público")
+    if not (build / "index.html").is_file() or not (build / "laboratorio.html").is_file():
+        raise ValueError("Se necesita el compilado público y el módulo experimental")
     target = build / "observaciones"
     frames = target / "frames"
     frames.mkdir(parents=True, exist_ok=True)
@@ -118,6 +118,33 @@ def stage(store=STORE, build=BUILD):
             if extra.stat().st_size <= 250_000 and sha256(extra.read_bytes()).hexdigest() == extra.stem:
                 shutil.copyfile(extra, frames / extra.name)
     (target / "manifest.json").write_bytes(raw)
+    experiment_store = PROJECT / ".estimaciones/local"
+    experiment_path = experiment_store / "manifest.json"
+    experiment = json.loads(experiment_path.read_bytes())
+    if (experiment.get("schema_version") != 1 or experiment.get("scope") != "local_experiment"
+            or experiment.get("mode") != "local" or experiment.get("status") not in {"ready", "suspended"}
+            or not isinstance(experiment.get("frames"), list)):
+        raise ValueError("Manifiesto experimental incompatible")
+    experiment_target = build / "estimaciones/local"
+    experiment_frames = experiment_target / "frames"
+    experiment_frames.mkdir(parents=True, exist_ok=True)
+    for frame in experiment["frames"]:
+        if not isinstance(frame, dict):
+            raise ValueError("Horizonte experimental inválido")
+        if frame.get("status") != "ready":
+            continue
+        checksum = frame.get("checksum")
+        relative = frame.get("asset_url")
+        size = frame.get("size")
+        if (not isinstance(checksum, str) or not re.fullmatch(r"[0-9a-f]{64}", checksum)
+                or relative != f"frames/{checksum}.png" or not isinstance(size, dict)
+                or not isinstance(size.get("bytes"), int) or not 90 <= size["bytes"] <= 250_000):
+            raise ValueError("Nombre de imagen experimental inválido")
+        image = (experiment_store / relative).read_bytes()
+        if len(image) != size["bytes"] or sha256(image).hexdigest() != checksum:
+            raise ValueError("Imagen experimental distinta del manifiesto")
+        (experiment_frames / f"{checksum}.png").write_bytes(image)
+    (experiment_target / "manifest.json").write_bytes(experiment_path.read_bytes())
     (build / ".nojekyll").touch()
 
 

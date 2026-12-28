@@ -1,0 +1,7 @@
+{
+  "phase": "experimental_operational",
+  "decision": "modelo_experimental_separado_sin_pronostico_validado",
+  "approved_public_horizons_min": [],
+  "allowed_modes": ["archive", "local"],
+  "reason": "El cálculo es experimental y no es un pronóstico validado. Sin tres capturas recientes verificables, no se muestra una estimación."
+}

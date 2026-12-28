@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "freeze_utc": "2026-12-26",
+  "model_commit": "0ac991886716038dc50c4273e82ca2ae00003d1a",
+  "frozen_sha256": {
+    "motion_core.py": "c966a260d4d403c54771da27aa8720c0ed2f9973b81443bec914d95b710f7e1e",
+    "raster_goes.py": "c6d0d01f0885b80cde0bc81ac6c43cab10eca16e6f95aa60a0c81c83e5c95ef4"
+  },
+  "development_excluded_days": [
+    "2026-12-26"
+  ],
+  "horizons_min": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60
+  ],
+  "simulated_ingestion_s": 120,
+  "coverage_day_min": 0.6,
+  "coverage_median_min": 0.75,
+  "independent_days_min": 10,
+  "relative_mae_gain_min": 0.05,
+  "day_wins_min": 7,
+  "worst_day_loss_persistence_k": 2,
+  "regional_loss_k": 0.5,
+  "min_regional_days": 8,
+  "min_regional_pixels": 512,
+  "east_cut_easting_m": 600000,
+  "threshold_cold_k": 243.15,
+  "min_cold_pixels_centroid": 20,
+  "fss_windows_px": [
+    3,
+    9
+  ],
+  "fss_window_support_min": 0.8,
+  "fss_loss_min_scale9": 0.02,
+  "min_fss_days": 3,
+  "bootstrap_trials": 20000,
+  "seed": 260126,
+  "alpha_family": 0.05,
+  "gate_tech_review_required": true,
+  "events": [
+    {
+      "id": "E01",
+      "anchor": "2026-01-12T20:30:00Z",
+      "reason": "Verano, tarde local"
+    },
+    {
+      "id": "E02",
+      "anchor": "2026-02-09T22:30:00Z",
+      "reason": "Verano, tarde local"
+    },
+    {
+      "id": "E03",
+      "anchor": "2026-03-05T02:30:00Z",
+      "reason": "Fin de verano, noche local anterior"
+    },
+    {
+      "id": "E04",
+      "anchor": "2026-03-21T17:30:00Z",
+      "reason": "Transición de verano a otoño, mediodía local"
+    },
+    {
+      "id": "E05",
+      "anchor": "2026-04-09T23:30:00Z",
+      "reason": "Otoño, tarde local"
+    },
+    {
+      "id": "E06",
+      "anchor": "2026-05-19T15:30:00Z",
+      "reason": "Otoño, mañana local"
+    },
+    {
+      "id": "E07",
+      "anchor": "2026-06-21T11:30:00Z",
+      "reason": "Ventana fría, primera hora local"
+    },
+    {
+      "id": "E08",
+      "anchor": "2026-08-09T20:30:00Z",
+      "reason": "Invierno, tarde local"
+    },
+    {
+      "id": "E09",
+      "anchor": "2026-10-04T15:30:00Z",
+      "reason": "Primavera, mañana local"
+    },
+    {
+      "id": "E10",
+      "anchor": "2026-12-02T10:30:00Z",
+      "reason": "Contexto de precipitación diaria documentada por COEN/INDECI, madrugada local"
+    }
+  ],
+  "max_target_mismatch_s": 45
+}

@@ -12,6 +12,7 @@ on:
       - 'index.html'
       - 'package*.json'
       - 'requirements-pages.txt'
+      - 'requirements-motion.txt'
       - 'tsconfig.json'
       - 'vite.public.config.ts'
   workflow_dispatch:
@@ -54,18 +55,27 @@ jobs:
         with:
           python-version: '3.14'
           cache: pip
-          cache-dependency-path: requirements-pages.txt
+          cache-dependency-path: |
+            requirements-pages.txt
+            requirements-motion.txt
       - run: |
           python -m pip install --only-binary=:all: -r requirements-pages.txt
       - uses: actions/cache/restore@v5
         with:
-          path: .observaciones
-          key: piura-goes-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: piura-goes-v1-
+          path: |
+            .observaciones
+            .estimaciones
+          key: piura-data-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: piura-data-v2-
       - id: refresh
         env:
           PIURA_DISPATCH_ORIGIN: ${{ inputs.origen || 'manual' }}
         run: python tools/publicar_pages.py actualizar
+      - if: steps.refresh.outputs.publicar == 'true'
+        name: Calcular estimación experimental
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-motion.txt
+          python tools/estimar_movimiento.py --output .estimaciones --allow-suspended
       - if: steps.refresh.outputs.publicar == 'true'
         uses: actions/setup-node@v6
         with:
@@ -92,5 +102,7 @@ jobs:
       - if: steps.refresh.outputs.publicar == 'true'
         uses: actions/cache/save@v5
         with:
-          path: .observaciones
-          key: piura-goes-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .observaciones
+            .estimaciones
+          key: piura-data-v2-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123a52">
+    <link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+    <title>Piura Ahora · Estimación experimental</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand"><img src="/icons/logo-oscuro.svg" alt="" width="34" height="34"><div class="brand-name"><span>Piura <strong>Ahora</strong></span><small>Satélite y lluvias</small></div></div>
+        <a class="header-help" href="./">Volver al satélite</a>
+      </div>
+    </header>
+    <main>
+      <div class="viewer-heading lab-heading">
+        <div>
+          <h1>Estimación experimental</h1>
+          <p id="lab-mode">Estimación experimental de movimiento</p>
+        </div>
+      </div>
+      <p class="lab-caution">Experimental · no es un pronóstico validado. El movimiento de nubes no confirma lluvia ni indica acumulación en el suelo.</p>
+      <section class="viewer lab-viewer" aria-label="Estimaciones de movimiento">
+        <div class="viewer-toolbar lab-times">
+          <div><span>Captura de origen</span><strong id="lab-base">—</strong></div>
+          <div><span id="lab-issue-label">Emisión</span><strong id="lab-issued">—</strong></div>
+          <div><span>Hora estimada</span><strong id="lab-valid">—</strong></div>
+        </div>
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="Mapa de Piura con estimación experimental" tabindex="0"></div>
+          <p id="lab-overlay-label" class="map-label lab-overlay-label">Estimación experimental</p>
+          <p id="map-fallback" class="map-fallback" role="status">Cargando la cartografía…</p>
+          <div class="map-controls" aria-label="Controles del mapa" role="group">
+            <button type="button" id="lab-zoom-in" aria-label="Acercar mapa">+</button>
+            <button type="button" id="lab-zoom-out" aria-label="Alejar mapa">−</button>
+            <button type="button" id="lab-center" aria-label="Centrar mapa en Piura"><span class="target-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="map-key">
+          <div class="real-key"><span class="ir-ramp" aria-hidden="true"></span><div><strong>Temperatura de brillo IR (°C)</strong><br>Fría &lt; −60° · Cálida ≥ 20°</div></div>
+          <details class="credits"><summary>Fuentes</summary><p><a href="https://registry.opendata.aws/noaa-goes/">NOAA GOES‑19</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.geoboundaries.org/">geoBoundaries</a> · <a href="https://leafletjs.com/">Leaflet</a></p></details>
+        </div>
+        <section class="timeline" aria-labelledby="lab-horizons">
+          <h2 id="lab-horizons">Minutos desde la captura</h2>
+          <div id="lab-buttons" class="lab-buttons" role="group" aria-labelledby="lab-horizons"></div>
+          <p id="lab-status" class="lab-status" role="status">Buscando el ensayo local…</p>
+          <p>El movimiento estimado de las nubes no indica lluvia en superficie.</p>
+        </section>
+      </section>
+      <footer class="viewer-footer"><a href="https://www.senamhi.gob.pe/main.php?dp=piura&amp;p=avisos-meteorologicos" target="_blank" rel="noopener noreferrer">Avisos oficiales de SENAMHI <span aria-hidden="true">↗</span><span class="visually-hidden"> (abre otra pestaña)</span></a></footer>
+    </main>
+    <script type="module" src="/src/laboratorio.ts"></script>
+  </body>
+</html>

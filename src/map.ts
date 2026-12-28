@@ -40,10 +40,15 @@ function layerStyle(feature?: Feature): L.PathOptions {
 export function startMap(element: HTMLElement, fallback: HTMLElement) {
   const map = L.map(element, {
     attributionControl: false, zoomControl: false, scrollWheelZoom: false,
-    zoomSnap: .1, minZoom: 6, maxZoom: 13, fadeAnimation: false, zoomAnimation: false,
+    zoomSnap: .1, minZoom: 6, maxZoom: 18, fadeAnimation: false, zoomAnimation: false,
     maxBounds: [[-9.5, -85], [-1, -75.4]], maxBoundsViscosity: 1,
   });
   map.createPane('basemap').style.zIndex = '350';
+  L.control.attribution({ prefix: false }).addTo(map);
+  const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, maxNativeZoom: 19, pane: 'basemap',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
   const observationPane = map.createPane('observation');
   observationPane.style.zIndex = '410';
   map.createPane('estimate').style.zIndex = '415';
@@ -181,6 +186,10 @@ export function startMap(element: HTMLElement, fallback: HTMLElement) {
   new ResizeObserver(() => map.invalidateSize({ animate: false })).observe(element);
   return {
     focus, showDemo, clearObservation,
+    setStreetsVisible: (visible: boolean) => {
+      if (visible) streets.addTo(map);
+      else streets.remove();
+    },
     setObservationOpacity: (opacity: number) => { observationPane.style.opacity = String(opacity); },
     showObservation: (frame: RasterAsset, update: (state: ImageStatus) => void) =>
       showRaster(frame, update, 'observation'),

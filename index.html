@@ -67,6 +67,7 @@
                 <button type="button" id="map-expand" aria-label="Pantalla completa" title="Pantalla completa"><span aria-hidden="true">⛶</span></button>
                 <button type="button" id="recenter" aria-label="Centrar mapa en la zona elegida"><span class="target-icon" aria-hidden="true"></span></button>
               </div>
+              <button type="button" class="map-street-control" id="street-toggle" aria-pressed="true" aria-label="Ocultar calles del mapa">Calles ✓</button>
               <div class="map-label" id="map-label" aria-hidden="true">Zona regional</div>
               <p class="map-fallback" id="map-fallback" role="status">Cargando la cartografía…</p>
             </div>
@@ -114,7 +115,7 @@
                 <div class="layer-control">
                   <label for="satellite-layer">Capa satelital</label>
                   <select id="satellite-layer">
-                    <option value="1">Visible</option>
+                    <option value="0.72" selected>Satélite y calles</option>
                     <option value="0.45">Suave</option>
                     <option value="0">Oculta</option>
                   </select>
@@ -133,6 +134,10 @@
           </section>
           <div class="viewer-footer">
             <button id="switch-mode" class="text-button" type="button" hidden>Ver modo demo</button>
+            <a class="lab-entry" href="./laboratorio.html?modo=local">
+              <span><strong>Movimiento de nubes · experimental</strong><small>Estimación de hasta 60 minutos. No es un pronóstico validado ni indica lluvia.</small></span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
 
