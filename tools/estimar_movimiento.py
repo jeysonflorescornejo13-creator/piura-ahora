@@ -21,15 +21,16 @@ from motion_core import (
 from raster_goes import STEP_M, UTM, WEB, WGS, png, read_scene, transform
 
 VERSION = "ir-farneback-utm17s-v1"
-TARGET = ROOT / "Proyecto/.estimaciones"
-POLICY_PATH = ROOT / "Proyecto/REJILLA-MOVIMIENTO.md"
+PROJECT = Path(__file__).resolve().parents[1]
+TARGET = PROJECT / ".estimaciones"
+POLICY_PATH = PROJECT / "REJILLA-MOVIMIENTO.md"
 DEFAULT_REPORT = ROOT / "Pruebas/Fase C/Transferencia.json"
 AREA = np.s_[HALO_CELLS:-HALO_CELLS, HALO_CELLS:-HALO_CELLS]
 
 
 def report_from_manifest():
     """Reutiliza recortes UTM verificados que produjo el actualizador regional."""
-    manifest = read_json(ROOT / "Proyecto/.observaciones/manifest.json", {})
+    manifest = read_json(PROJECT / ".observaciones/manifest.json", {})
     inputs = read_json(TARGET / "inputs/manifest.json", [])
     rows, receipts = [], []
     if manifest.get("schema_version") != 1 or not isinstance(inputs, list):
