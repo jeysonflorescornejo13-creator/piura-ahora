@@ -19,7 +19,7 @@ def crop_payload(scene, budget):
         with h5py.File(remote, "r", driver="fileobj") as source:
             kelvin, midpoint, cf, flags, step = decode_region(source, scene)
             _, work_bounds = regional_utm_bounds(MOTION_HALO_M)
-            motion_kelvin, motion_midpoint, _, _ = decode_region(
+            motion_kelvin, motion_midpoint, _, _, _ = decode_region(
                 source, scene, projected_bounds=work_bounds, grid_crs=UTM
             )
         fetched = stamp(now())
